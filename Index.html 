@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Life OS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --card: #ffffff;
+      --soft: #eee9e0;
+      --text: #2f2c27;
+      --mute: #746d63;
+      --line: #e4ddd2;
+      --acc: #536b58;
+      --acc2: #b67d5b;
+      --grad: linear-gradient(125deg, #536b58 0%, #7a7a59 52%, #b67d5b 100%);
+      --grad-soft: linear-gradient(125deg, rgba(83,107,88,.12), rgba(182,125,91,.12));
+      --radius: 22px;
+      --shadow: 0 10px 28px rgba(47,44,39,.055);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100%; }
+    body { padding-bottom: 92px; }
+
+    /* Cover Screen */
+    #cover {
+      position: fixed; inset: 0; z-index: 100;
+      background: var(--grad);
+      color: #fff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px; text-align: center;
+      transition: opacity .45s ease, visibility .45s ease;
+    }
+    #cover.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    #cover .yr {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(68px, 18vw, 132px);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      line-height: 0.95;
+      margin: 0;
+    }
+    #cover .sub {
+      margin-top: 14px;
+      font-size: 13px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      opacity: .9;
+    }
+    #cover .note {
+      margin-top: 22px;
+      max-width: 340px;
+      font-size: 14px;
+      line-height: 1.55;
+      opacity: .85;
+    }
+    #cover button {
+      margin-top: 34px;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.45);
+      color: #fff;
+      padding: 13px 34px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: transform .2s ease, background .2s ease;
+    }
+    #cover button:active { transform: scale(.97); }
+
+    /* Layout */
+    .wrap { max-width: 760px; margin: 0 auto; padding: 14px 16px 24px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 6px 2px 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; }
+    .pill-2027 {
+      background: var(--grad); color: #fff;
+      padding: 4px 12px; border-radius: 999px;
+      font-family: 'Fraunces', serif; font-size: 13px; letter-spacing: .04em;
+    }
+    .warn-btn {
+      background: #f5ebe2; color: #8c5a3c; border: 1px solid #e6d1c0;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .warn-btn.ok { background: #e8efe9; color: #3d5a43; border-color: #cbd9ce; }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card.hero {
+      background: var(--grad);
+      color: #fff;
+      border: 0;
+    }
+    .card.hero small { color: rgba(255,255,255,.8); text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
+    .card.hero .q { font-family: 'Fraunces', serif; font-size: 22px; line-height: 1.3; margin: 8px 0 6px; }
+    .banner-2027 {
+      background: var(--grad-soft);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: 'Fraunces', serif; font-size: 15px; color: var(--acc);
+    }
+    h2 { font-family: 'Fraunces', serif; font-size: 18px; margin: 0 0 10px; font-weight: 500; }
+    h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--mute); margin: 14px 0 6px; }
+    small { color: var(--mute); font-size: 12px; }
+    .mute { color: var(--mute); font-size: 14px; line-height: 1.5; }
+
+    /* Controls */
+    input[type="text"], input[type="number"], input[type="date"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    textarea { min-height: 76px; resize: vertical; line-height: 1.45; }
+    input:focus, textarea:focus, select:focus { border-color: var(--acc); background: #fff; }
+    button {
+      font: inherit; cursor: pointer;
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13px; font-weight: 500;
+    }
+    button.primary { background: var(--acc); color: #fff; border-color: var(--acc); }
+    button.ghost { background: transparent; }
+
+    /* Layout Helpers */
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+    @media (max-width: 520px) { .grid3 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+    /* Moods */
+    .moods { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    @media (min-width: 520px) { .moods { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+    .mood-btn {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 10px 6px; border-radius: 16px; background: var(--bg);
+      border: 1px solid var(--line); cursor: pointer; text-align: center;
+    }
+    .mood-btn .em { font-size: 22px; }
+    .mood-btn span { font-size: 11px; color: var(--mute); }
+    .mood-btn.sel { background: #e8efe9; border-color: var(--acc); color: var(--acc); font-weight: 600; }
+
+    /* SOS */
+    .sos-box {
+      background: #f5f0e8; border: 1px solid #e3d6c5; border-radius: 16px;
+      padding: 14px; margin-top: 10px;
+    }
+
+    /* Checkboxes */
+    .chk {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 0; border-bottom: 1px solid #f1ece4;
+      cursor: pointer; font-size: 14px;
+    }
+    .chk:last-child { border-bottom: 0; }
+    .chk input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--acc); flex-shrink: 0; }
+    .chk.done span { text-decoration: line-through; color: var(--mute); }
+
+    /* Progress Bar */
+    .bar { height: 8px; background: var(--soft); border-radius: 999px; overflow: hidden; margin: 8px 0 12px; }
+    .bar > div { height: 100%; background: var(--grad); border-radius: 999px; transition: width .3s ease; }
+
+    /* Stars */
+    .stars { display: flex; gap: 4px; margin-top: 8px; }
+    .stars button {
+      background: transparent; border: 0; padding: 2px 4px;
+      font-size: 20px; color: #d6cfc3;
+    }
+    .stars button.lit { color: #d4945a; }
+
+    /* Colored Area Cards */
+    .area-card.c0 { background: #f2e2dc; border-color: #e6cec5; }
+    .area-card.c1 { background: #e8e2f0; border-color: #d6cde3; }
+    .area-card.c2 { background: #e1ece2; border-color: #cbdccd; }
+    .area-card.c3 { background: #f3e4de; border-color: #e5d0c7; }
+    .area-card.c4 { background: #f4edd4; border-color: #e5dab4; }
+    .area-card.c5 { background: #e7e2f0; border-color: #d5cde3; }
+
+    /* Calendar Grid */
+    .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+    .cal-hd { text-align: center; font-size: 11px; color: var(--mute); padding-bottom: 4px; }
+    .cal-day {
+      background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+      padding: 6px 4px; min-height: 44px; font-size: 11px; text-align: center;
+    }
+    .cal-day.planned { border-color: var(--acc); background: #e8efe9; font-weight: 600; }
+    .cal-day .dot { display: block; font-size: 9px; color: var(--acc); margin-top: 2px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 6px 4px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { font-size: 11px; color: var(--mute); text-transform: uppercase; letter-spacing: .06em; }
+
+    /* Mini Bar Chart */
+    .chart { display: flex; align-items: flex-end; gap: 6px; height: 90px; padding: 10px 4px 0; border-bottom: 1px solid var(--line); }
+    .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .chart .fill { width: 100%; max-width: 28px; border-radius: 8px 8px 2px 2px; background: var(--grad); min-height: 3px; }
+    .chart .lbl { font-size: 10px; color: var(--mute); }
+
+    /* Quotes Grid */
+    .quotes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+    .q-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+      font-family: 'Fraunces', serif; font-size: 16px; line-height: 1.4;
+      box-shadow: var(--shadow); display: flex; align-items: center; min-height: 100px;
+    }
+    .q-card.alt { background: var(--grad); color: #fff; border: 0; }
+    .q-card.soft { background: #efe9de; }
+
+    /* Vision / Photo Gallery */
+    .img-preview { width: 100%; border-radius: 16px; object-fit: cover; max-height: 340px; border: 1px solid var(--line); margin-top: 8px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 12px; text-align: center; }
+    .stat-box .num { font-family: 'Fraunces', serif; font-size: 24px; color: var(--acc); }
+
+    /* Bottom Navigation */
+    nav.bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      display: flex; overflow-x: auto; gap: 2px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    }
+    nav.bottom button {
+      flex: 1 0 auto; min-width: 62px;
+      background: transparent; border: 0; border-radius: 999px;
+      padding: 8px 10px; font-size: 12px; font-weight: 500; color: var(--mute);
+      white-space: nowrap;
+    }
+    nav.bottom button.active { background: var(--acc); color: #fff; font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <!-- COVER SCREEN -->
+  <div id="cover">
+    <p class="yr">2027</p>
+    <div class="sub">GLOW · HEAL · CONNECT</div>
+    <p class="note">Your calm space for daily clarity, habits, goals, health, and mindful reflection throughout 2027.</p>
+    <button onclick="openApp()">Open Life OS</button>
+  </div>
+
+  <!-- MAIN APP -->
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <span class="pill-2027">2027</span>
+        <span>Life OS</span>
+      </div>
+      <div class="row">
+        <button id="warnBtn" class="warn-btn" onclick="showMissing()">Check Today</button>
+        <button class="ghost" style="padding:6px 10px;font-size:12px" onclick="document.getElementById('cover').classList.remove('hide')">Cover</button>
+      </div>
+    </div>
+
+    <div id="app"></div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION (Exact requested order) -->
+  <nav class="bottom" id="nav"></nav>
+
+  <script>
+    const TABS = [
+      { id: 'today',  label: 'Today' },
+      { id: 'habits', label: 'Habits' },
+      { id: 'goals',  label: 'Goals' },
+      { id: 'health', label: 'Health' },
+      { id: 'week',   label: 'Week' },
+      { id: 'month',  label: 'Month' },
+      { id: 'year',   label: 'Year' },
+      { id: 'vision', label: 'Vision' }
+    ];
+
+    const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const WEEK_DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+
+    const QUOTES = [
+      "If you're not losing friends, you're not growing up.",
+      "Try to be a rainbow in someone's cloud. — Maya Angelou",
+      "The more I trust my inner voice, the louder it becomes.",
+      "We rise by lifting others.",
+      "It's time to start feeling good again.",
+      "Helping one person might not change the whole world, but it could change the world for one person.",
+      "Don't let idiots ruin your day.",
+      "You can and you will.",
+      "I prefer the weird people with big dreams and poetic personalities.",
+      "Manifesting a year full of magic.",
+      "How silly of me to forget how far I've come.",
+      "Be the woman you would look up to.",
+      "I am going to make a beautiful life for myself no matter what it takes.",
+      "I will attract the right people by being myself.",
+      "Your next chapter is going to be amazing!",
+      "Your future is shaped by the habits you repeat, not the goals you set.",
+      "Make your mind a good place to be.",
+      "Your routine is a love letter to your future self.",
+      "I hope you know the universe doesn't give you dreams without the ability to make them real.",
+      "Be a good person even if nothing comes back in return.",
+      "Only those who risk going too far can possibly find out how far they can go.",
+      "Love yourself a little extra right now. You're balancing so much, handling things no one sees, and doing your best. Give yourself grace.",
+      "Love yourself in all seasons.",
+      "She almost gave up, but she didn't. And that changed everything.",
+      "On a personal note, I've decided life's too short for regrets, so I'm collecting memories and laughs instead.",
+      "You're okay. They are just thoughts. You don't have to fight them. Just watch them pass.",
+      "Change is scary, but change is growth.",
+      "Don't let someone ruin your peace just because they can't find theirs.",
+      "Du bist es dir selbst irgendwie schuldig, all die Dinge zu tun, von denen du immer geträumt hast.",
+      "Act like the person you want to become.",
+      "What if it all works out?",
+      "Be the reason someone believes in good people."
+    ];
+
+    const MOODS = [
+      { id: 'peaceful', em: '🌿', label: 'Peaceful' },
+      { id: 'happy',    em: '☀️', label: 'Happy' },
+      { id: 'inspired', em: '✨', label: 'Inspired' },
+      { id: 'tired',    em: '🌙', label: 'Tired' },
+      { id: 'low',      em: '🌧️', label: 'Low' },
+      { id: 'stressed', em: '🔥', label: 'Stressed' }
+    ];
+
+    const FUNFACTS = [
+      {
+        title: "Octopuses Have Three Hearts",
+        short: "Two pump blood to the gills, and one pumps it to the rest of the body.",
+        text: "Octopuses are among the most fascinating creatures in the ocean. They actually possess three separate hearts: two branchial hearts move blood through each of the two gills, while the single systemic heart circulates that oxygen-rich blood to the rest of the body. Even more surprisingly, the systemic heart temporarily stops beating when an octopus swims, which is why they often prefer crawling along the ocean floor instead of swimming—swimming literally exhausts them! Combined with their copper-based blue blood (hemocyanin) and neurons distributed throughout their eight arms, octopuses are a brilliant reminder of how diverse and inventive nature is."
+      },
+      {
+        title: "Trees Share Nutrients Underground",
+        short: "Forests connect through fungal networks often called the 'Wood Wide Web'.",
+        text: "Beneath the forest floor lies an astonishing communication and sharing network made of mycorrhizal fungi. These microscopic fungal threads attach to tree roots, linking different trees together across huge distances. Through this underground web, older 'mother trees' can actually send carbon, water, and nutrients to younger seedlings growing in the shade. Trees also use chemical signals in the network to warn neighbors about insect attacks so they can boost their defenses early. It's a quiet, living reminder that growth in nature is rarely a solo effort—real strength comes from connection and mutual support."
+      },
+      {
+        title: "Your Brain Rewires When You Sleep",
+        short: "Deep sleep strengthens memories and clears metabolic waste.",
+        text: "Sleep isn't just passive rest—it's your brain's most important nightly maintenance shift. During deep sleep, the glymphatic system opens up tiny channels in the brain to flush out waste proteins accumulated during the day. Meanwhile, during REM sleep, your brain processes emotions, organizes memories, and strengthens new neural pathways you built while studying or practicing a skill. Even a single extra hour of sleep can noticeably improve your focus, emotional resilience, and mood regulation the next day."
+      }
+    ];
+
+    const PEOPLE = [
+      {
+        name: "Wangari Maathai",
+        role: "Environmental & Democracy Activist (Kenya)",
+        short: "Founded the Green Belt Movement and became the first African woman to win the Nobel Peace Prize.",
+        text: "Wangari Maathai founded the Green Belt Movement in 1977 to combat deforestation, soil erosion, and poverty in Kenya. By empowering rural women to plant millions of trees, her initiative restored ecosystems while also giving women income, leadership skills, and a stronger voice in their communities. Despite facing fierce political opposition and arrest for defending democratic rights and public forests, she remained courageous and peaceful. In 2004, she became the first African woman to receive the Nobel Peace Prize, proving that caring for the earth and standing up for human dignity go hand in hand."
+      },
+      {
+        name: "Malala Yousafzai",
+        role: "Education & Human Rights Advocate (Pakistan)",
+        short: "Co-founded the Malala Fund to champion every girl's right to safe, quality education.",
+        text: "Growing up in Pakistan's Swat Valley, Malala Yousafzai spoke out publicly for girls' right to go to school even when it became dangerous. After surviving an attack in 2012, she turned her voice into a global movement. Through the Malala Fund, she supports local educators and advocates in countries where millions of girls face barriers to schooling. In 2014, at just 17, she became the youngest-ever Nobel Peace Prize laureate. Her story shows how persistent courage and education can transform entire generations."
+      },
+      {
+        name: "Jane Goodall",
+        role: "Primatologist & Animal Rights Pioneer (UK)",
+        short: "Transformed our understanding of chimpanzees and inspired global youth conservation.",
+        text: "Jane Goodall began studying wild chimpanzees in Tanzania in 1960 with no formal scientific degree—just patience, empathy, and curiosity. Her groundbreaking discovery that chimpanzees make and use tools reshaped how humanity sees the animal world. Over the decades, she expanded her work beyond research into global advocacy for animal welfare, reforestation, and community-led conservation through her Roots & Shoots program for young people in over 60 countries."
+      }
+    ];
+
+    const FORTUNES = {
+      "Self-doubt": [
+        "You don't have to be completely fearless—just willing to take the next tiny step.",
+        "Your past self would be so proud of how far you've already come.",
+        "Doubt is loud, but consistency is louder."
+      ],
+      "Stress": [
+        "Exhale slowly. Not everything needs to be solved in the next ten minutes.",
+        "One calm task at a time is more than enough today.",
+        "Rest is part of the work, not a reward you have to earn."
+      ],
+      "Overwhelm": [
+        "Pick just ONE thing that truly matters right now. The rest can wait.",
+        "Break the mountain into pebbles. Start with one pebble."
+      ],
+      "Loneliness": [
+        "The right people are looking for someone exactly like you—keep being yourself.",
+        "Solitude is a safe place to reconnect with your own heart."
+      ],
+      "Motivation": [
+        "Act like the person you want to become—even for just 15 minutes today.",
+        "What if it all works out better than you imagined?"
+      ]
+    };
+
+    const CHALLENGES = [
+      "Give one genuine compliment to someone you don't know well.",
+      "Spend 20 minutes outside without your phone and notice 5 small details.",
+      "Say a polite, clear 'no' to something that drains your energy.",
+      "Write a short thank-you note to someone who helped you recently.",
+      "Start a conversation with someone new in class or a café."
+    ];
+
+    const DIY_PROJECTS = [
+      {
+        title: "Fresh Basil & Walnut Pesto",
+        short: "Simple, vibrant, homemade green pesto with no additives.",
+        steps: "Ingredients: 2 cups fresh basil, 1/3 cup walnuts or pine nuts, 1 clove garlic, 1/2 cup olive oil, pinch of salt, lemon juice.\n\nBlend everything until smooth and bright green. Store in a clean glass jar in the fridge for up to 5 days."
+      },
+      {
+        title: "Rosemary Hair & Scalp Oil",
+        short: "Natural infused oil to nourish your scalp and calm the senses.",
+        steps: "Ingredients: 1/2 cup jojoba or sweet almond oil, 3 sprigs dried rosemary.\n\nWarm gently on very low heat for 20 minutes (don't boil), cool, strain into a dropper bottle. Massage a few drops into your scalp 1 hour before washing."
+      },
+      {
+        title: "Oat & Honey Soothing Mask",
+        short: "Gentle DIY face mask for soft, calm skin.",
+        steps: "Ingredients: 2 tbsp finely ground oats, 1 tbsp raw honey, 1 tbsp warm water or chamomile tea.\n\nMix into a paste, apply for 10–15 minutes, then rinse gently with lukewarm water."
+      }
+    ];
+
+    const RECIPES = {
+      Period: {
+        name: "Warm Lentil & Ginger Soup",
+        desc: "Comforting, iron-rich, and gentle on digestion during your period.",
+        tip: "Prioritize warmth, iron, magnesium, and slow rest.",
+        ingredients: "Red lentils, ginger, carrots, vegetable broth, turmeric, olive oil.",
+        steps: "Sauté chopped carrots and ginger in olive oil. Add rinsed lentils, turmeric, and broth. Simmer for 20 minutes until creamy."
+      },
+      Follicular: {
+        name: "Quinoa Bowl with Edamame",
+        desc: "Bright, fresh, and energizing with plant protein and crunch.",
+        tip: "Great phase for lighter meals, fresh veggies, and trying new recipes.",
+        ingredients: "Quinoa, edamame, cucumber, grated carrot, avocado, tahini, lemon.",
+        steps: "Cook quinoa and let cool slightly. Arrange veggies and edamame on top, drizzle with tahini mixed with lemon juice and a pinch of salt."
+      },
+      Ovulation: {
+        name: "Mediterranean Chickpea Salad",
+        desc: "Colorful, hydrating, and fiber-rich to match peak energy.",
+        tip: "Focus on cooling foods, raw vegetables, and steady hydration.",
+        ingredients: "Chickpeas, cherry tomatoes, cucumber, parsley, olives, olive oil, lemon.",
+        steps: "Toss rinsed chickpeas with chopped vegetables and herbs. Dress with olive oil, fresh lemon, and black pepper."
+      },
+      Luteal: {
+        name: "Roasted Sweet Potato & Tahini Bowl",
+        desc: "Grounding complex carbs that help stabilize mood and cravings.",
+        tip: "Lean into complex carbs, warm veggies, and calming evening snacks.",
+        ingredients: "Sweet potato, broccoli, olive oil, sea salt, tahini, sesame seeds.",
+        steps: "Roast cubed sweet potato and broccoli at 200°C for 25 minutes. Drizzle with warm tahini sauce and sprinkle sesame seeds."
+      }
+    };
+
+    const AREAS = [
+      { name: "🌷 Self Love",      q: "Where was I kind to myself?" },
+      { name: "🌙 Mental Health",  q: "What brought calm, what felt heavy?" },
+      { name: "🌿 Physical Health",q: "How did I feel in my body?" },
+      { name: "🤍 Relationships",  q: "Who felt good to be around?" },
+      { name: "📚 School",         q: "What went well, what will I adjust?" },
+      { name: "✨ Purpose",        q: "What felt meaningful?" }
+    ];
+
+    const MINI_CHALLENGES = [
+      "Reach out for counseling or book one brave appointment",
+      "7 days of screen-free mornings (first 30 min)",
+      "Read 15 pages every evening for a week",
+      "Declutter one drawer or shelf every weekend",
+      "Write down 3 things you appreciate about yourself daily",
+      "Try 3 new plant-based recipes this month",
+      "Walk 7,000+ steps at least 5 days a week",
+      "Call or meet a friend you haven't seen in a while",
+      "Practice saying 'no' kindly without over-explaining",
+      "No phone in bed for 10 evenings",
+      "Cook a comforting meal from scratch for someone",
+      "Create your quiet reflection ritual for 2028"
+    ];
+
+    const DEFAULT_STATE = {
+      tab: 'today',
+      dayOffset: 0,
+      dayMode: 'School',
+      sosOpen: false,
+      sosSituation: 'scroll',
+      fortuneCat: 'Self-doubt',
+      fortuneIdx: 0,
+      challengeIdx: 0,
+      diyIdx: 0,
+      cyclePhase: 'Follicular',
+      lastPeriod: '',
+      cycleLength: 28,
+      triedRecipes: {},
+      workouts: [],
+      coreDone: false,
+      weekSteps: [0,0,0,0,0,0,0],
+      weekSleep: [0,0,0,0,0,0,0],
+      weekReflect: { top: '', wrong: '', adjust: '', priorities: '' },
+      weekPhotos: [],
+      visionImg: '',
+      energy: 0,
+      rested: 0,
+      pain: false,
+      habits: [
+        { id: 1, text: "2 min stillness or gratitude", time: "Morning", star: true },
+        { id: 2, text: "What do I need today?", time: "Morning", star: false },
+        { id: 3, text: "Supplements", time: "Morning", star: false },
+        { id: 4, text: "Afternoon reset / fresh air", time: "Afternoon", star: false },
+        { id: 5, text: "Study block without phone", time: "Study", star: false },
+        { id: 6, text: "Keep end-of-day cutoff", time: "Study", star: false },
+        { id: 7, text: "Short walk in nature", time: "Movement", star: true },
+        { id: 8, text: "7,000 steps (goal)", time: "Movement", star: false },
+        { id: 9, text: "1 meal without screen", time: "Evening", star: false },
+        { id: 10, text: "Write 3 highlights", time: "Evening", star: false },
+        { id: 11, text: "Phone away, sleep on time", time: "Evening", star: true }
+      ],
+      qFocus: ["Inner voice & calm", "Boundaries & honest words", "Friendships & new things", "Balanced studying & body peace"],
+      goals: [
+        { cat: "School & Future", items: [
+          { text: "Research smarter study methods", q: "Q1", done: false },
+          { text: "Internship: what I like & don't like", q: "Q2", done: false },
+          { text: "Study with a fixed evening cutoff", q: "Q4", done: false }
+        ]},
+        { cat: "Sport & Health", items: [
+          { text: "Plan workouts one week ahead", q: "Q1", done: false },
+          { text: "Cook a new affordable plant-based meal", q: "Q2", done: false },
+          { text: "Prioritize sleep over scrolling", q: "Q1", done: false }
+        ]},
+        { cat: "Inner Voice & Mindset", items: [
+          { text: "Ask about therapy / counseling", q: "Q1", done: false },
+          { text: "Make meditation familiar", q: "Q1", done: false },
+          { text: "Say a kind 'no'", q: "Q2", done: false },
+          { text: "Finish 8 books", q: "Q4", done: false }
+        ]},
+        { cat: "People & Faith", items: [
+          { text: "Creative date with Oski", q: "Q1", done: false },
+          { text: "One family activity per month", q: "Q2", done: false },
+          { text: "A circle of friends where I feel safe", q: "Q3", done: false }
+        ]},
+        { cat: "Creative & Journalistic", items: [
+          { text: "Start dancing again", q: "Q3", done: false },
+          { text: "Name my first creative project", q: "Q2", done: false }
+        ]}
+      ],
+      days: {},
+      seenFacts: {},
+      seenPeople: {},
+      viewMonth: 0,
+      months: {},
+      monthPlans: [],
+      yearReflect: {}
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem('lifeos_2027_final_v1'));
+        return s ? { ...DEFAULT_STATE, ...s } : { ...DEFAULT_STATE };
+      } catch {
+        return { ...DEFAULT_STATE };
+      }
+    }
+
+    function save() {
+      try { localStorage.setItem('lifeos_2027_final_v1', JSON.stringify(state)); } catch {}
+      updateWarnBtn();
+    }
+
+    function openApp() {
+      const cover = document.getElementById('cover');
+      if (cover) cover.classList.add('hide');
+      if (!state.tab) state.tab = 'today';
+      save();
+      render();
+    }
+
+    function dateKey(offset = state.dayOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function getDay(offset = state.dayOffset) {
+      const k = dateKey(offset);
+      if (!state.days[k]) {
+        state.days[k] = {
+          mood: '',
+          top3: [{text:'',done:false},{text:'',done:false},{text:'',done:false}],
+          highlights: ['','',''],
+          better1: '',
+          notes: '',
+          doneHabits: {}
+        };
+      }
+      return state.days[k];
+    }
+
+    function getMonthData(m = state.viewMonth) {
+      if (!state.months[m]) {
+        state.months[m] = {
+          focus: '', word: '', miniDone: false,
+          areaNotes: ['','','','','',''],
+          stars: [0,0,0,0,0,0],
+          check: { proud: '', boundary: '', energy: '' },
+          song: '', podcast: '', lesson: '', book: '', bookLesson: '', bookStars: 0
+        };
+      }
+      return state.months[m];
+    }
+
+    function getGreeting() {
+      const now = new Date();
+      const h = now.getHours();
+      let g = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+      if (now.getMonth() === 11 && now.getDate() >= 24 && now.getDate() <= 26) g += " · Merry Christmas";
+      if (now.getMonth() === 11 && now.getDate() === 31) g += " · Happy New Year's Eve";
+      return g;
+    }
+
+    function updateWarnBtn() {
+      const btn = document.getElementById('warnBtn');
+      if (!btn) return;
+      const d = getDay();
+      const missing = [];
+      if (!d.mood) missing.push('Mood');
+      if (!d.better1) missing.push('1% better');
+      if (!d.highlights.some(Boolean)) missing.push('Highlights');
+      if (missing.length === 0) {
+        btn.textContent = '✓ All set';
+        btn.classList.add('ok');
+      } else {
+        btn.textContent = `${missing.length} open`;
+        btn.classList.remove('ok');
+      }
+    }
+
+    function showMissing() {
+      const d = getDay();
+      const missing = [];
+      if (!d.mood) missing.push('Mood check-in');
+      if (!d.highlights.some(Boolean)) missing.push('3 Highlights');
+      if (!d.better1) missing.push('1% better idea');
+      const box = document.getElementById('missingBox');
+      if (box) {
+        box.innerHTML = missing.length
+          ? `<strong>Still open today:</strong> ${missing.join(' · ')}`
+          : `<strong>Everything essential for today is filled in.</strong>`;
+        box.style.display = 'block';
+      }
+    }
+
+    function handleImageUpload(input, cb) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => { cb(e.target.result); save(); render(); };
+      reader.readAsDataURL(file);
+    }
+
+    /* ---------------- RENDER TABS ---------------- */
+
+    function renderToday() {
+      const d = getDay();
+      const k = dateKey();
+      const dayIdx = Math.abs(Math.floor(new Date(k).getTime() / 86400000));
+      const quote = QUOTES[dayIdx % QUOTES.length];
+      const fact = FUNFACTS[dayIdx % FUNFACTS.length];
+      const doneCount = Object.values(d.doneHabits).filter(Boolean).length;
+      const totalHabits = state.habits.length || 1;
+      const pct = Math.round((doneCount / totalHabits) * 100);
+      const groups = ['Morning', 'Afternoon', 'Study', 'Movement', 'Evening'];
+
+      return `
+        <div class="banner-2027"><span>2027</span><span style="font-family:'Inter',sans-serif;font-size:12px">Today</span></div>
+        <div id="missingBox" class="card" style="display:none;background:#f5ebe2;border-color:#e6d1c0;font-size:13px"></div>
+
+        <div class="card hero">
+          <div class="between">
+            <small>${getGreeting()} · ${k}</small>
+            <div class="row" style="gap:4px">
+              <button style="padding:4px 10px;background:rgba(255,255,255,.2);color:#fff;border:0" onclick="state.dayOffset--;save();render()">←</button>
+              <button style="padding:4px 10px;background:rgba(255,255,255,.2);color:#fff;border:0" onclick="state.dayOffset=0;save();render()">Today</button>
+              <button style="padding:4px 10px;background:rgba(255,255,255,.2);color:#fff;border:0" onclick="state.dayOffset++;save();render()">→</button>
+            </div>
+          </div>
+          <div class="q">“${quote}”</div>
+          <div class="row" style="margin-top:10px">
+            <select style="width:auto;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35)" onchange="state.dayMode=this.value;save();render()">
+              <option value="School" style="color:#222" ${state.dayMode==='School'?'selected':''}>School day</option>
+              <option value="Break" style="color:#222" ${state.dayMode==='Break'?'selected':''}>Holiday / Break</option>
+            </select>
+            <button style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.4)" onclick="state.sosOpen=!state.sosOpen;save();render()">SOS Reset</button>
+          </div>
+        </div>
+
+        ${state.sosOpen ? `
+          <div class="sos-box">
+            <strong>Calm SOS Guide</strong>
+            <div class="row" style="margin:8px 0">
+              <button class="${state.sosSituation==='scroll'?'primary':''}" onclick="state.sosSituation='scroll';save();render()">Doomscrolling</button>
+              <button class="${state.sosSituation==='yes'?'primary':''}" onclick="state.sosSituation='yes';save();render()">Said YES when I meant NO</button>
+            </div>
+            ${state.sosSituation === 'scroll' ? `
+              <p class="mute" style="margin:4px 0">1. Put the phone face down in another room.<br>2. Take 3 slow breaths (in 4s, out 6s).<br>3. Drink a glass of water and ask: “What do I actually need right now?”</p>
+            ` : `
+              <p class="mute" style="margin:4px 0">You are allowed to change your mind. Try:<br><em>“Hey, I checked my energy and realized I can't make it work after all. I'd love to reschedule when I have more capacity.”</em></p>
+            `}
+          </div>
+        ` : ''}
+
+        <div class="card">
+          <h2>How are you feeling?</h2>
+          <div class="moods">
+            ${MOODS.map(m => `
+              <div class="mood-btn ${d.mood===m.id?'sel':''}" onclick="getDay().mood='${m.id}';save();render()">
+                <div class="em">${m.em}</div>
+                <span>${m.label}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Top 3: What really matters today</h2>
+          ${d.top3.map((t, i) => `
+            <div class="row" style="margin-bottom:8px;flex-wrap:nowrap">
+              <input type="checkbox" ${t.done?'checked':''} style="width:18px;height:18px;accent-color:var(--acc)" onchange="getDay().top3[${i}].done=this.checked;save();render()"/>
+              <input type="text" placeholder="Priority ${i+1}" value="${t.text}" oninput="getDay().top3[${i}].text=this.value;save()"/>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <div class="between">
+            <h2 style="margin:0">Daily Flow (${state.dayMode})</h2>
+            <small>${doneCount} of ${state.habits.length}</small>
+          </div>
+          <div class="bar"><div style="width:${pct}%"></div></div>
+          ${groups.map(g => {
+            const list = state.habits.filter(h => h.time === g);
+            if (!list.length) return '';
+            if (state.dayMode === 'Break' && g === 'Study') return '';
+            return `<h3>${g}</h3>` + list.map(h => `
+              <label class="chk ${d.doneHabits[h.id]?'done':''}">
+                <input type="checkbox" ${d.doneHabits[h.id]?'checked':''} onchange="getDay().doneHabits[${h.id}]=this.checked;save();render()"/>
+                <span>${h.text} ${h.star ? '★' : ''}</span>
+              </label>
+            `).join('');
+          }).join('')}
+        </div>
+
+        <div class="card">
+          <h2>Fun Fact of the Day</h2>
+          <strong>${fact.title}</strong>
+          <p class="mute" style="margin:6px 0">${fact.short}</p>
+          <details ontoggle="if(this.open){state.seenFacts['${fact.title}']=true;save();}">
+            <summary style="cursor:pointer;color:var(--acc);font-weight:600;font-size:13px">Read more (~250 words)</summary>
+            <p class="mute" style="margin:8px 0 0">${fact.text}</p>
+          </details>
+          <label class="chk" style="border:0;padding:8px 0 0;font-size:13px">
+            <input type="checkbox" ${state.seenFacts[fact.title]?'checked':''} onchange="state.seenFacts['${fact.title}']=this.checked;save()"/>
+            <span>Mark as read (adds to Year archive)</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>3 Highlights</h2>
+          ${[0,1,2].map(i => `<textarea placeholder="Highlight ${i+1}..." style="min-height:54px;margin-bottom:8px" oninput="getDay().highlights[${i}]=this.value;save()">${d.highlights[i]||''}</textarea>`).join('')}
+        </div>
+
+        <div class="card">
+          <h2>What could make today 1% better?</h2>
+          <input type="text" placeholder="One tiny gentle step..." value="${d.better1||''}" oninput="getDay().better1=this.value;save()"/>
+          <h3 style="margin-top:14px">Notes</h3>
+          <textarea placeholder="Free space for thoughts..." oninput="getDay().notes=this.value;save()">${d.notes||''}</textarea>
+        </div>
+
+        ${state.visionImg ? `
+          <div class="card">
+            <h2>Vision Board</h2>
+            <img src="${state.visionImg}" class="img-preview" alt="Vision Board"/>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderHabits() {
+      const cats = Object.keys(FORTUNES);
+      const list = FORTUNES[state.fortuneCat] || FORTUNES['Self-doubt'];
+      const msg = list[state.fortuneIdx % list.length];
+      const d = getDay();
+      const done = Object.values(d.doneHabits).filter(Boolean).length;
+
+      return `
+        <div class="banner-2027"><span>2027</span><span style="font-family:'Inter',sans-serif;font-size:12px">Habits</span></div>
+
+        <div class="card hero">
+          <small>Fortune Cookie</small>
+          <div class="q">“${msg}”</div>
+          <div class="row" style="margin-top:10px">
+            <select style="width:auto;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.35)" onchange="state.fortuneCat=this.value;state.fortuneIdx=0;save();render()">
+              ${cats.map(c => `<option value="${c}" style="color:#222" ${state.fortuneCat===c?'selected':''}>${c}</option>`).join('')}
+            </select>
+            <button style="background:rgba(255,255,255,.22);color:#fff;border:0" onclick="state.fortuneIdx++;save();render()">Another cookie</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="between">
+            <h2 style="margin:0">Today's Habits (Goal: 8+)</h2>
+            <small>${done} / ${state.habits.length}</small>
+          </div>
+          <div class="bar"><div style="width:${Math.min(100, Math.round(done/Math.max(1,state.habits.length)*100))}%"></div></div>
+          ${state.habits.map(h => `
+            <label class="chk ${d.doneHabits[h.id]?'done':''}">
+              <input type="checkbox" ${d.doneHabits[h.id]?'checked':''} onchange="getDay().doneHabits[${h.id}]=this.checked;save();render()"/>
+              <span>${h.text} <small>(${h.time})</small> ${h.star?'★':''}</span>
+            </label>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <h2>Energy & Recovery</h2>
+          <small>Energy (1 empty, 5 full)</small>
+          <div class="row" style="margin:6px 0 12px">
+            ${[1,2,3,4,5].map(n => `<button class="${state.energy===n?'primary':''}" onclick="state.energy=${n};save();render()">${n}</button>`).join('')}
+          </div>
+          <small>Rested from sleep?</small>
+          <div class="row" style="margin:6px 0 12px">
+            ${[1,2,3,4,5].map(n => `<button class="${state.rested===n?'primary':''}" onclick="state.rested=${n};save();render()">${n}</button>`).join('')}
+          </div>
+          <label class="chk" style="border:0;padding:0">
+            <input type="checkbox" ${state.pain?'checked':''} onchange="state.pain=this.checked;save();render()"/>
+            <span>Pain or feeling unwell today</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>Edit Habits</h2>
+          ${state.habits.map((h, i) => `
+            <div class="row" style="margin-bottom:8px;flex-wrap:nowrap">
+              <button style="padding:6px 8px" onclick="state.habits[${i}].star=!state.habits[${i}].star;save();render()">${h.star?'★':'☆'}</button>
+              <input type="text" value="${h.text}" oninput="state.habits[${i}].text=this.value;save()"/>
+              <select style="width:110px" onchange="state.habits[${i}].time=this.value;save()">
+                ${['Morning','Afternoon','Study','Movement','Evening'].map(t => `<option ${h.time===t?'selected':''}>${t}</option>`).join('')}
+              </select>
+              <button style="padding:6px 8px" onclick="state.habits.splice(${i},1);save();render()">×</button>
+            </div>
+          `).join('')}
+          <button onclick="state.habits.push({id:Date.now(),text:'New habit',time:'Afternoon',star:false});save();render()">+ Add Habit</button>
+        </div>
+      `;
+    }
+
+    function renderGoals() {
+      return `
+        <div class="banner-2027"><span>2027</span><span style="font-family:'Inter',sans-serif;font-size:12px">Goals</span></div>
+        <div class="card">
+          <h2>Quarterly Focus</h2>
+          ${['Q1','Q2','Q3','Q4'].map((q, i) => `
+            <div class="row" style="margin-bottom:8px;flex-wrap:nowrap">
+              <strong style="width:28px">${q}</strong>
+              <input type="text" value="${state.qFocus[i]||''}" oninput="state.qFocus[${i}]=this.value;save()"/>
+            </div>
+          `).join('')}
+        </div>
+
+        ${state.goals.map((g, gi) => {
+          const done = g.items.filter(x => x.done).length;
+          const pct = g.items.length ? Math.round(done / g.items.length * 100) : 0;
+          return `
+            <div class="card">
+              <div class="between"><h2 style="margin:0">${g.cat}</h2><small>${pct}%</small></div>
+              <div class="bar"><div style="width:${pct}%"></div></div>
+              ${g.items.map((it, ii) => `
+                <div class="row" style="margin-bottom:8px;flex-wrap:nowrap">
+                  <input type="checkbox" ${it.done?'checked':''} style="width:18px;height:18px;accent-color:var(--acc)" onchange="state.goals[${gi}].items[${ii}].done=this.checked;save();render()"/>
+                  <input type="text" value="${it.text}" oninput="state.goals[${gi}].items[${ii}].text=this.value;save()"/>
+                  <select style="width:68px" onchange="state.goals[${gi}].items[${ii}].q=this.value;save()">
+                    ${['Q1','Q2','Q3','Q4'].map(q => `<option ${it.q===q?'selected':''}>${q}</option>`).join('')}
+                  </select>
+                  <button style="padding:6px 8px" onclick="state.goals[${gi}].items.splice(${ii},1);save();render()">×</button>
+                </div>
+              `).join('')}
+              <button onclick="state.goals[${gi}].items.push({text:'New milestone',q:'Q1',done:false});save();render()">+ Milestone</button>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function renderHealth() {
+      const r = RECIPES[state.cyclePhase];
+      const maxSteps = Math.max(7000, ...state.weekSteps);
+      const maxSleep = Math.max(8, ...state.weekSleep);
+
+      return `
+        <div class="banner-2027"><span>2027</span><span style="font-family:'Inter',sans-serif;font-size:12px">Health</span></div>
+
+        <div class="card hero">
+          <small>Health Motivation</small>
+          <div class="q">“Act like the person you want to become.”</div>
+        </div>
+
+        <div class="card">
+          <h2>Workouts (Goal: 5 / week + 1 Core/Mobility)</h2>
+          <div class="bar"><div style="width:${Math.min(100, state.workouts.length / 5 * 100)}%"></div></div>
+          <small>${state.workouts.length} of 5 logged</small>
+          <div class="row" style="margin-top:10px">
+            <select id="wFocus" style="flex:1">
+              <option>Upper Body</option><option>Lower Body</option><option>Full Body</option><option>Glutes</option>
+            </select>
+            <select id="wType" style="flex:1">
+              <option>Strength</option><option>Pilates</option><option>Yoga</option><option>Mobility</option><option>Run</option><option>Cardio</option>
+            </select>
+            <button class="primary" onclick="state.workouts.push(document.getElementById('wFocus').value+' · '+document.getElementById('wType').value);save();render()">+ Add</button>
+          </div>
+          ${state.workouts.length ? `
+            <div style="margin-top:10px">
+              ${state.workouts.map((w, i) => `
+                <div class="between" style="padding:6px 0;border-bottom:1px solid var(--line);font-size:13px">
+                  <span>${w}</span>
+                  <button style="padding:2px 8px" onclick="state.workouts.splice(${i},1);save();render()">×</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+          <label class="chk" style="border:0;padding-top:10px">
+            <input type="checkbox" ${state.coreDone?'checked':''} onchange="state.coreDone=this.checked;save();render()"/>
+            <span>Extra: 1× Core / Mobility done this week</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>Weekly Steps & Sleep (Goal: 7,000+ steps · 8h sleep)</h2>
+          <table>
+            <tr><th>Day</th><th>Steps</th><th>Sleep (h)</th></tr>
+            ${WEEK_DAYS.map((d, i) => `
+              <tr>
+                <td><strong>${d}</strong></td>
+                <td><input type="number" value="${state.weekSteps[i]||''}" placeholder="0" onchange="state.weekSteps[${i}]=Number(this.value)||0;save();render()"/></td>
+                <td><input type="number" step="0.5" value="${state.weekSleep[i]||''}" placeholder="0" onchange="state.weekSleep[${i}]=Number(this.value)||0;save();render()"/></td>
+              </tr>
+            `).join('')}
+          </table>
+
+          <h3>Steps vs 7,000 Goal</h3>
+          <div class="chart">
+            ${WEEK_DAYS.map((d, i) => `<div class="col"><div class="fill" style="height:${Math.round((state.weekSteps[i]||0)/maxSteps*100)}%"></div><span class="lbl">${d}</span></div>`).join('')}
+          </div>
+
+          <h3>Sleep vs 8h Goal</h3>
+          <div class="chart">
+            ${WEEK_DAYS.map((d, i) => `<div class="col"><div class="fill" style="height:${Math.round((state.weekSleep[i]||0)/maxSleep*100)}%"></div><span class="lbl">${d}</span></div>`).join('')}
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Cycle-Based Nutrition</h2>
+          <div class="row" style="margin-bottom:10px">
+            ${Object.keys(RECIPES).map(p => `<button class="${state.cyclePhase===p?'primary':''}" onclick="state.cyclePhase='${p}';save();render()">${p}</button>`).join('')}
+          </div>
+          <strong>${r.name}</strong>
+          <p class="mute" style="margin:4px 0">${r.desc}</p>
+          <p class="mute" style="margin:4px 0;font-size:13px"><strong>Phase tip:</strong> ${r.tip}</p>
+          <p class="mute" style="margin:4px 0;font-size:13px"><strong>Ingredients:</strong> ${r.ingredients}</p>
+          <p class="mute" style="margin:4px 0;font-size:13px"><strong>Steps:</strong> ${r.steps}</p>
+          <label class="chk" style="border:0;padding-top:6px">
+            <input type="checkbox" ${state.triedRecipes[r.name]?'checked':''} onchange="state.triedRecipes['${r.name}']=this.checked;save();render()"/>
+            <span>Tried this recipe</span>
+          </label>
+          <div class="grid2" style="margin-top:10px">
+            <div><small>First day of last period</small><input type="date" value="${state.lastPeriod}" onchange="state.lastPeriod=this.value;save()"/></div>
+            <div><small>Cycle length (days)</small><input type="number" value="${state.cycleLength}" onchange="state.cycleLength=Number(this.value)||28;save()"/></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWeek() {
+      const person = PEOPLE[0];
+      const ch = CHALLENGES[state.challengeIdx % CHALLENGES.length];
+      const diy = DIY_PROJECTS[state.diyIdx % DIY_PROJECTS.length];
+
+      return `
+        <div class="banner-2027"><span>2027</span><span style="font-family:'Inter',sans-serif;font-size:12px">Week</span></div>
+
+        <div class="card">
+          <h2>Inspiring Person of the Week</h2>
+          <strong>${person.name}</strong> · <small>${person.role}</small>
+          <p class="mute" style="margin:6px 0">${person.short}</p>
+          <details ontoggle="if(this.open){state.seenPeople['${person.name}']=true;save();}">
+            <summary style="cursor:pointer;color:var(--acc);font-weight:600;font-size:13px">Read more (~250 words)</summary>
+            <p class="mute" style="margin:8px 0 0">${person.text}</p>
+          </details>
+          <label class="chk" style="border:0;padding:8px 0 0;font-size:13px">
+            <input type="checkbox" ${state.seenPeople[person.name]?'checked':''} onchange="state.seenPeople['${person.name}']=this.checked;save()"/>
+            <span>Mark as read (adds to Year archive)</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="between">
+            <h2 style="margin:0">Challenge of the Week</h2>
+            <button onclick="state.challengeIdx++;save();render()">Swap</button>
+          </div>
+          <p class="mute" style="margin:8px 0 0">${ch}</p>
+        </div>
+
+        <div class="card">
+          <div class="between">
+            <h2 style="margin:0">Bi-Weekly DIY Project</h2>
+            <button onclick="state.diyIdx++;save();render()">Swap</button>
+          </div>
+          <strong>${diy.title}</strong>
+          <p class="mute" style="margin:4px 0">${diy.short}</p>
+          <details>
+            <summary style="cursor:pointer;color:var(--acc);font-weight:600;font-size:13px">View Instructions</summary>
+            <p class="mute" style="margin:8px 0 0;white-space:pre-line">${diy.steps}</p>
+          </details>
+        </div>
+
+        <div class="card">
+          <h2>Weekly Reflection</h2>
+          <small>What went well?</small>
+          <textarea style="min-height:54px;margin:4px 0 10px" oninput="state.weekReflect.top=this.value;save()">${state.weekReflect.top||''}</textarea>
+          <small>What didn't go well?</small>
+          <textarea style="min-height:54px;margin:4px 0 10px" oninput="state.weekReflect.wrong=this.value;save()">${state.weekReflect.wrong||''}</textarea>
+          <small>What to adjust next week?</small>
+          <textarea style="min-height:54px;margin:4px 0 10px" oninput="state.weekReflect.adjust=this.value;save()">${state.weekReflect.adjust||''}</textarea>
+          <small>Priorities for next week</small>
+          <textarea style="min-height:54px;margin-top:4px" oninput="state.weekReflect.priorities=this.value;save()">${state.weekReflect.priorities||''}</textarea>
+        </div>
+
+        <div class="card">
+          <h2>Photo of the Week</h2>
+          <input type="file" accept="image/*" onchange="handleImageUpload(this, url => state.weekPhotos.push(url))"/>
+          ${state.weekPhotos.length ? `<img src="${state.weekPhotos[state.weekPhotos.length-1]}" class="img-preview"/>` : ''}
+        </div>
+      `;
+    }
+
+    function renderMonth() {
+      const m = state.viewMonth;
+      const year = 2027;
+      const md = getMonthData(m);
+      const daysInMonth = new Date(year, m + 1, 0).getDate();
+      const firstOffset = (new Date(year, m, 1).getDay() + 6) % 7;
+      const plansThisMonth = state.monthPlans.filter(p => p.month === m);
+      const starSum = md.stars.reduce((a,b) => a+b, 0);
+      const autoQuote = QUOTES[(m * 3 + starSum + plansThisMonth.length) % QUOTES.length];
+      const mini = MINI_CHALLENGES[m % MINI_CHALLENGES.length];
+
+      return `
+        <div class="banner-2027"><span>2027</span><span style="font-family:'Inter',sans-serif;font-size:12px">Month</span></div>
+
+        <div class="card between">
+          <button onclick="state.viewMonth=(state.viewMonth+11)%12;save();render()">←</button>
+          <strong style="font-family:'Fraunces',serif;font-size:18px">${MONTH_NAMES[m]} ${year}</strong>
+          <button onclick="state.viewMonth=(state.viewMonth+1)%12;save();render()">→</button>
+        </div>
+
+        <div class="card">
+          <h2>My Month Focus & Word</h2>
+          <input type="text" placeholder="Focus for ${MONTH_NAMES[m]}..." value="${md.focus||''}" oninput="getMonthData(${m}).focus=this.value;save()" style="margin-bottom:8px"/>
+          <input type="text" placeholder="Word of ${MONTH_NAMES[m]}..." value="${md.word||''}" oninput="getMonthData(${m}).word=this.value;save()"/>
+        </div>
+
+        <div class="card">
+          <h2>Mini-Challenge · ${MONTH_NAMES[m]}</h2>
+          <label class="chk ${md.miniDone?'done':''}" style="border:0;padding:0">
+            <input type="checkbox" ${md.miniDone?'checked':''} onchange="getMonthData(${m}).miniDone=this.checked;save();render()"/>
+            <span>${mini}</span>
+          </label>
+        </div>
+
+        <div class="card">
+          <h2>Plan & Calendar · ${MONTH_NAMES[m]} 2027</h2>
+          <div class="row" style="margin-bottom:8px">
+            <select id="pDay" style="width:76px">${Array.from({length:daysInMonth},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('')}</select>
+            <input type="text" id="pText" placeholder="Concrete plan..." style="flex:1"/>
+            <button class="primary" onclick="const t=document.getElementById('pText').value.trim();if(t){state.monthPlans.push({month:${m},day:Number(document.getElementById('pDay').value),text:t});save();render();}">+ Add</button>
+          </div>
+          <div class="cal">
+            ${WEEK_DAYS.map(d => `<div class="cal-hd">${d}</div>`).join('')}
+            ${Array.from({length:firstOffset},()=>`<div></div>`).join('')}
+            ${Array.from({length:daysInMonth},(_,i)=>{
+              const day = i+1;
+              const p = plansThisMonth.find(x => x.day === day);
+              return `<div class="cal-day ${p?'planned':''}">${day}${p?`<span class="dot">${p.text}</span>`:''}</div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        ${AREAS.map((a, i) => `
+          <div class="card area-card c${i}">
+            <strong>${a.name}</strong>
+            <small style="display:block;margin:2px 0 6px">${a.q}</small>
+            <textarea style="min-height:60px;background:rgba(255,255,255,.55)" oninput="getMonthData(${m}).areaNotes[${i}]=this.value;save()">${md.areaNotes[i]||''}</textarea>
+            <div class="stars">
+              ${[1,2,3,4,5].map(s => `<button class="${(md.stars[i]||0)>=s?'lit':''}" onclick="getMonthData(${m}).stars[${i}]=${s};save();render()">★</button>`).join('')}
+            </div>
+          </div>
+        `).join('')}
+
+        <div class="card">
+          <h2>Favorites of ${MONTH_NAMES[m]}</h2>
+          <input type="text" placeholder="Favorite Song" value="${md.song||''}" oninput="getMonthData(${m}).song=this.value;save()" style="margin-bottom:8px"/>
+          <input type="text" placeholder="Favorite Podcast" value="${md.podcast||''}" oninput="getMonthData(${m}).podcast=this.value;save()" style="margin-bottom:8px"/>
+          <input type="text" placeholder="Book of the Month" value="${md.book||''}" oninput="getMonthData(${m}).book=this.value;save()" style="margin-bottom:8px"/>
+          <textarea placeholder="What I learned from this book..." oninput="getMonthData(${m}).bookLesson=this.value;save()">${md.bookLesson||''}</textarea>
+          <div class="stars">
+            ${[1,2,3,4,5].map(s => `<button class="${(md.bookStars||0)>=s?'lit':''}" onclick="getMonthData(${m}).bookStars=${s};save();render()">★</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="card hero">
+          <small>Selected Quote for ${MONTH_NAMES[m]}</small>
+          <div class="q">“${autoQuote}”</div>
+        </div>
+      `;
+    }
+
+    function renderYear() {
+      const totalSteps = state.weekSteps.reduce((a,b)=>a+b,0);
+      const totalSleep = state.weekSleep.reduce((a,b)=>a+b,0);
+      const goalsDone = state.goals.reduce((sum,g)=>sum+g.items.filter(x=>x.done).length,0);
+      const triedCount = Object.values(state.triedRecipes).filter(Boolean).length;
+      const seenFactsList = FUNFACTS.filter(f => state.seenFacts[f.title]);
+      const seenPeopleList = PEOPLE.filter(p => state.seenPeople[p.name]);
+      const activeMonths = MONTH_NAMES.map((name, idx) => {
+        const md = state.months[idx];
+        if (!md) return null;
+        const hasAny = md.focus || md.word || md.miniDone || md.song || md.podcast || md.book || md.stars.some(s=>s>0);
+        return hasAny ? { name, md } : null;
+      }).filter(Boolean);
+
+      const fields = [
+        ["Highlights of 2027", "highlights"],
+        ["Go deeper: 3 favorite moments & why", "fav3"],
+        ["Hardest aspects of 2027", "hard"],
+        ["Go deeper: 3 things I struggled with", "struggle3"],
+        ["What I learned about myself", "learned"],
+        ["What I'm proud of doing in 2027", "proud"],
+        ["Leading word of 2028", "word2028"],
+        ["Intention for 2028 (personal & school)", "intent2028"],
+        ["What I will STOP doing in 2028", "stop2028"],
+        ["What I will CONTINUE doing in 2028", "keep2028"],
+        ["What I will START doing in 2028", "start2028"]
+      ];
+
+      return `
+        <div class="banner-2027"><span>2027</span><span style="font-family:'Inter',sans-serif;font-size:12px">Year</span></div>
+
+        <div class="card hero">
+          <small>Pre-Launch · December 2026</small>
+          <div class="q">Your 2027 Life OS officially begins on January 1, 2027.</div>
+          <small style="text-transform:none;letter-spacing:0">Items below only appear once you have seen, logged, or fulfilled them.</small>
+        </div>
+
+        <div class="card">
+          <h2>2027 Overview · Tracked Data</h2>
+          <div class="grid3">
+            <div class="stat-box"><div class="num">${totalSteps.toLocaleString()}</div><small>Steps</small></div>
+            <div class="stat-box"><div class="num">${totalSleep}h</div><small>Sleep</small></div>
+            <div class="stat-box"><div class="num">${state.workouts.length}</div><small>Workouts</small></div>
+            <div class="stat-box"><div class="num">${goalsDone}</div><small>Goals Done</small></div>
+            <div class="stat-box"><div class="num">${triedCount}</div><small>Recipes Tried</small></div>
+            <div class="stat-box"><div class="num">${state.weekPhotos.length}</div><small>Weekly Photos</small></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2027 Months Tracker (12 Months)</h2>
+          ${activeMonths.length ? activeMonths.map(({ name, md }) => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--line)">
+              <strong style="font-family:'Fraunces',serif">${name} 2027</strong>
+              ${md.focus ? `<p class="mute" style="margin:2px 0"><strong>Focus:</strong> ${md.focus}</p>` : ''}
+              ${md.word ? `<p class="mute" style="margin:2px 0"><strong>Word:</strong> ${md.word}</p>` : ''}
+              ${md.book ? `<p class="mute" style="margin:2px 0"><strong>Book:</strong> ${md.book} ${md.bookStars?'★'.repeat(md.bookStars):''}</p>` : ''}
+              ${md.miniDone ? `<p class="mute" style="margin:2px 0"><strong>Mini-Challenge:</strong> Completed ✓</p>` : ''}
+            </div>
+          `).join('') : `<p class="mute" style="margin:0">No months tracked yet. Fill in a month starting January 2027 and it will appear here automatically.</p>`}
+        </div>
+
+        <div class="card">
+          <h2>Compact Archive (Seen / Completed Only)</h2>
+          <small><strong>Fun Facts Seen</strong></small>
+          ${seenFactsList.length ? seenFactsList.map(f => `<p class="mute" style="margin:4px 0">• <strong>${f.title}:</strong> ${f.short}</p>`).join('') : `<p class="mute" style="margin:4px 0;font-size:13px">None read yet.</p>`}
+          <small style="display:block;margin-top:10px"><strong>Inspiring People Seen</strong></small>
+          ${seenPeopleList.length ? seenPeopleList.map(p => `<p class="mute" style="margin:4px 0">• <strong>${p.name}</strong> — ${p.short}</p>`).join('') : `<p class="mute" style="margin:4px 0;font-size:13px">None read yet.</p>`}
+        </div>
+
+        ${state.weekPhotos.length ? `
+          <div class="card">
+            <h2>Weekly Photos Gallery</h2>
+            <div class="grid2">
+              ${state.weekPhotos.map(u => `<img src="${u}" class="img-preview" style="margin-top:0"/>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="card">
+          <h2>2027 Reflection & 2028 Planning</h2>
+          ${fields.map(([label, key]) => `
+            <small style="display:block;margin-top:10px"><strong>${label}</strong></small>
+            <textarea style="min-height:58px;margin-top:4px" oninput="state.yearReflect['${key}']=this.value;save()">${state.yearReflect[key]||''}</textarea>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderVision() {
+      return `
+        <div class="banner-2027"><span>2027</span><span style="font-family:'Inter',sans-serif;font-size:12px">Vision</span></div>
+
+        <div class="card">
+          <h2>My 2027 Vision Board</h2>
+          <input type="file" accept="image/*" onchange="handleImageUpload(this, url => state.visionImg = url)"/>
+          ${state.visionImg
+            ? `<img src="${state.visionImg}" class="img-preview" alt="Vision Board"/>`
+            : `<p class="mute" style="margin:10px 0 0">Upload your own Vision Board image here—it will also appear automatically on your Today tab.</p>`}
+        </div>
+
+        <div class="card">
+          <h2>Pinterest Quotes Collection</h2>
+          <div class="quotes-grid">
+            ${QUOTES.map((q, i) => `
+              <div class="q-card ${i%5===0?'alt':i%2===0?'soft':''}">“${q}”</div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const nav = document.getElementById('nav');
+      nav.innerHTML = TABS.map(t => `
+        <button class="${state.tab===t.id?'active':''}" onclick="state.tab='${t.id}';save();render()">${t.label}</button>
+      `).join('');
+
+      const app = document.getElementById('app');
+      if (state.tab === 'today') app.innerHTML = renderToday();
+      else if (state.tab === 'habits') app.innerHTML = renderHabits();
+      else if (state.tab === 'goals') app.innerHTML = renderGoals();
+      else if (state.tab === 'health') app.innerHTML = renderHealth();
+      else if (state.tab === 'week') app.innerHTML = renderWeek();
+      else if (state.tab === 'month') app.innerHTML = renderMonth();
+      else if (state.tab === 'year') app.innerHTML = renderYear();
+      else if (state.tab === 'vision') app.innerHTML = renderVision();
+
+      updateWarnBtn();
+    }
+
+    window.onload = function() {
+      try {
+        render();
+      } catch (err) {
+        const app = document.getElementById('app');
+        if (app) {
+          app.innerHTML = `<div class="card"><h2>2027 Life OS</h2><p class="mute">Bitte Seite neu laden oder Cover öffnen.</p><button class="primary" onclick="openApp()">Erneut öffnen</button></div>`;
+        }
+      }
+    };
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="de">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Quarkie Life 2027</title>
+ <script src="https://jsdelivr.net"></script>
+</head>
+<body>
+
+ <h2>Quarkie Life 2027</h2>
+ <input type="text" id="eingabeFeld" placeholder="Etwas eintragen...">
+ <button onclick="eintragSpeichern()">Speichern</button>
+ 
+ <ul id="datenListe"></ul>
+
+ <script>
+   // 1. DEINE SUPABASE DATEN (URL ist schon drin, nur noch deinen Key einfügen!)
+   const supabaseUrl = 'https://supabase.co';
+   const supabaseKey = 'sb_publishable_mBILwvzKA9CEvAOWuAZCcw_B77UZXpB';
+   
+   const db = supabase.createClient(supabaseUrl, supabaseKey);
+
+   // 2. DATEN SPEICHERN
+   async function eintragSpeichern() {
+     const feld = document.getElementById('eingabeFeld');
+     if (!feld.value.trim()) return;
+
+     const { error } = await db
+       .from('tool_daten')
+       .insert([{ inhalt: feld.value }]);
+
+     if (error) {
+       alert('Fehler beim Speichern: ' + error.message);
+     } else {
+       feld.value = '';
+     }
+   }
+
+   // 3. DATEN LADEN
+   async function datenLaden() {
+     const { data, error } = await db
+       .from('tool_daten')
+       .select('*')
+       .order('id', { ascending: true });
+
+     if (data) {
+       const liste = document.getElementById('datenListe');
+       liste.innerHTML = '';
+       data.forEach(eintrag => {
+         const li = document.createElement('li');
+         li.textContent = eintrag.inhalt;
+         liste.appendChild(li);
+       });
+     }
+   }
+
+   // 4. ECHTZEIT-SYNC AKTIVIEREN
+   db.channel('live-updates')
+     .on('postgres_changes', { event: '*', schema: 'public', table: 'tool_daten' }, () => {
+       datenLaden();
+     })
+     .subscribe();
+
+   // Beim Start einmal alle Daten laden
+   datenLaden();
+ </script>
+
+</body>
+</html>
